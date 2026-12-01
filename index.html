@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Permis à Points">
+<title>Permis à Points — le jeu de conduite</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='43' fill='white' stroke='%23d7141a' stroke-width='12'/%3E%3Ctext x='50' y='64' font-size='40' text-anchor='middle' font-family='Arial' font-weight='bold'%3E50%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d10;--panel:#141820;--panel2:#1a2029;--line:#262e39;--text:#eef2f6;--muted:#8b97a5;
+  --ok:#2fd27a;--warn:#ffb020;--bad:#ff3b3b;--red:#d7141a;
+  --cond:'Barlow Condensed','Arial Narrow','Roboto Condensed',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:#8cc4ff}
+code{background:#0b0d10;border:1px solid var(--line);border-radius:5px;padding:0 4px;font-size:.92em}
+#app{position:fixed;inset:0;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));transition:background .3s}
+.screen{display:none;height:100%;min-height:0;flex-direction:column;gap:10px;max-width:520px;margin:0 auto}
+.screen.active{display:flex}
+
+/* ---------- Accueil ---------- */
+#home .col{display:flex;flex-direction:column;gap:10px;min-height:0}
+#home .col-b{margin-top:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.mini-sign{width:44px;height:44px;border-radius:50%;background:#fff;border:6px solid var(--red);display:grid;place-items:center;color:#111;font:800 18px var(--cond);flex:none}
+.brand h1{font:800 27px/1 var(--cond);letter-spacing:.6px;text-transform:uppercase}
+.brand p{color:var(--muted);font-size:13px;margin-top:3px}
+.banner{background:#2a1d08;border:1px solid #5c3d0a;color:#ffd58a;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.35}
+.banner button{color:#fff;text-decoration:underline;font-weight:700}
+.permis{border-radius:16px;padding:12px 14px;color:#3b0f22;background:linear-gradient(135deg,#f7d3de 0%,#eeb0c3 55%,#e39ab1 100%);position:relative;overflow:hidden;flex:none}
+.permis::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(120deg,rgba(255,255,255,.13) 0 2px,transparent 2px 9px);pointer-events:none}
+.permis-head{display:flex;align-items:center;gap:10px}
+.eu{width:30px;height:22px;border-radius:4px;background:#1f3f9a;color:#ffd200;font:800 13px/22px var(--cond);text-align:center;flex:none}
+.permis-head b{font:700 14px var(--cond);letter-spacing:1.3px;display:block}
+.permis-head small{font-size:12px;opacity:.78}
+.adisk{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#fff;color:#d7141a;font:800 20px/30px var(--cond);text-align:center;box-shadow:0 0 0 2px #3b0f22}
+.adisk[hidden]{display:none}
+.adisk + .cat{margin-left:0}
+.cat{margin-left:auto;font:800 22px/1.2 var(--cond);border:2px solid #3b0f22;border-radius:8px;padding:0 9px}
+.permis-body{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:8px 0 7px}
+.pts{font:800 56px/.9 var(--cond)}
+.pts small{font:700 15px var(--cond);margin-left:4px;opacity:.7}
+.pips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(170px,46%)}
+.pip{height:12px;border-radius:3px;background:rgba(59,15,34,.17)}
+.pip.on{background:#3b0f22}
+.permis-foot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;opacity:.85}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tile b{display:block;font:700 23px/1.1 var(--cond)}
+.tile small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.chips{display:flex;gap:8px;flex:none}
+.chip{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 10px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:#10314f;border-color:#2a6db3;color:#cfe6ff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px;font-weight:700;background:var(--panel2);border:1px solid var(--line);font-size:15px;text-align:center}
+.btn.primary{background:var(--ok);color:#04220f;border:0;font:800 23px var(--cond);letter-spacing:.7px;text-transform:uppercase;padding:16px;box-shadow:0 10px 30px rgba(47,210,122,.22)}
+.btn.danger{background:#2a1013;border-color:#6b1f27;color:#ffb3b3}
+.btn[aria-pressed=true]{background:#10314f;border-color:#2a6db3;color:#cfe6ff}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.icons .btn{flex-direction:column;gap:3px;padding:9px 4px;font-size:12px;font-weight:600}
+.icons .btn span{font-size:19px;line-height:1}
+.fine{color:var(--muted);font-size:12px;line-height:1.4;text-align:center}
+.permis{cursor:pointer}
+.pip.lock{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(59,15,34,.3)}
+.q{font-weight:700;font-size:14.5px;color:#eef2f6;margin-top:2px}
+.stp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stp{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px}
+.stp button{width:40px;height:40px;border-radius:10px;background:var(--panel2);font-size:22px;font-weight:700;flex:none}
+.stp div{text-align:center;min-width:0}
+.stp b{display:block;font:800 27px/1 var(--cond)}
+.stp small{color:var(--muted);font-size:11px;line-height:1.1;display:block}
+.sel{display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.sel small{color:var(--muted);font-size:11px}
+.sel select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:14px;width:100%}
+.seg{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{flex:1;padding:9px 6px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:#10314f;color:#cfe6ff}
+#suLost{display:flex;flex-direction:column;gap:8px}
+#suLost[hidden]{display:none}
+.su-foot{position:sticky;bottom:-16px;margin:4px -16px -16px;padding:12px 16px 16px;background:#11151a;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.su-res{display:flex;align-items:center;gap:12px}
+.su-pts{font:800 48px/.9 var(--cond);color:#f3b5c8;flex:none}
+.su-pts small{font-size:16px;color:var(--muted);margin-left:2px}
+.su-txt{font-size:12.5px;line-height:1.35;color:#c9d2dc;flex:1}
+.su-adj{display:flex;flex-direction:column;gap:4px;flex:none}
+.su-adj button{width:36px;height:30px;border-radius:8px;background:var(--panel2);font-weight:800;font-size:17px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.how div{border:1px dashed #303946;border-radius:12px;padding:10px}
+.how b{font:800 22px/1.1 var(--cond);display:block}
+.how small{color:var(--muted);font-size:12px;line-height:1.3;display:block;margin-top:3px}
+
+/* ---------- Conduite ---------- */
+#drive{max-width:none;gap:8px}
+.hud-top{display:flex;align-items:center;gap:8px;flex:none}
+.hud-pips{display:flex;gap:3px}
+.hud-pips{gap:2px}
+.hud-pips .pip{width:6px;height:16px;border-radius:2px;background:#2a323c}
+.hud-pips .pip.on{background:var(--ok)}
+.hud-pips .pip.lock{background:transparent;box-shadow:inset 0 0 0 1px #3a434e}
+.st-bad .hud-pips .pip.on{background:var(--bad)}
+.pts-n{font:700 18px var(--cond)}
+.tag{font:700 12px var(--cond);letter-spacing:1px;padding:3px 8px;border-radius:6px;background:#3a2a07;color:var(--warn)}
+.mini{font-size:15px;padding:4px 9px;border-radius:9px;background:var(--panel);border:1px solid var(--line)}
+.mini[aria-pressed=true]{background:#10314f;border-color:#2a6db3}
+.combo{font:800 16px var(--cond);color:var(--ok);background:#0e2c1c;padding:3px 8px;border-radius:6px}
+.score{margin-left:auto;text-align:right;font:800 28px/1 var(--cond);font-variant-numeric:tabular-nums}
+.score small{font-size:13px;color:var(--muted);margin-left:3px}
+.hud-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(3vh,22px)}
+.speed{display:flex;flex-direction:column;align-items:center;min-width:0}
+#dSpeed{font:800 min(50vw,23vh,300px)/.82 var(--cond);font-variant-numeric:tabular-nums;letter-spacing:-2px;transition:color .2s}
+.unit{font:700 18px var(--cond);color:var(--muted);letter-spacing:1px;margin-top:6px}
+.sign-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.sign{--s:min(40vw,20vh,230px);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:calc(var(--s)*.11) solid var(--red);display:grid;place-items:center;color:#111;font:700 calc(var(--s)*.43)/1 var(--cond);letter-spacing:-1px}
+.sign.unknown{background:#1b2129;border-color:#3a434e;color:#6b7684}
+.sign.est{border-style:dashed}
+.sign.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.sign-note{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:700;min-height:15px}
+.hud-status{flex:none;text-align:center;font:800 clamp(20px,5.6vw,30px)/1.1 var(--cond);padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-transform:uppercase;letter-spacing:.5px;min-height:1.1em}
+.hud-road{flex:none;text-align:center;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.hud-side{flex:none;display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center}
+.stats b{display:block;font:700 20px/1.1 var(--cond);font-variant-numeric:tabular-nums}
+.stats small{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+.pedals{display:none;gap:10px}
+body.demo .pedals{display:flex}
+.pedal{flex:1;height:clamp(62px,11vh,96px);border-radius:16px;font:800 21px var(--cond);letter-spacing:1px;touch-action:none;white-space:nowrap;overflow:hidden}
+.pedal.brake{background:#3a1418;border:2px solid #7a2630;color:#ffb3b3}
+.pedal.gas{background:#0f3020;border:2px solid #1f7a48;color:#a9f5c9}
+.pedal.down{filter:brightness(1.7);transform:scale(.98)}
+.endbtn{position:relative;overflow:hidden;border-radius:12px;padding:11px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:14px;touch-action:none}
+.endbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff26}
+.endbtn span{position:relative}
+.foot{font-size:10.5px;color:#5d6773;text-align:center}
+body.st-ok #dSpeed{color:var(--ok)}
+body.st-warn #dSpeed{color:var(--warn)}
+body.st-bad #dSpeed{color:var(--bad)}
+body.st-ok .hud-status{background:#0d2a1b;border-color:#1c5a37;color:#9ff0c4}
+body.st-warn .hud-status{background:#3a2a07;border-color:#7a560d;color:#ffd27a}
+body.st-bad .hud-status{background:var(--bad);border-color:#ff8a8a;color:#fff;animation:blink 1s infinite}
+body.st-bad #app{background:radial-gradient(ellipse at 50% 40%,#45090f 0%,var(--bg) 72%)}
+@keyframes blink{50%{opacity:.72}}
+
+/* ---------- Bilan ---------- */
+#summary{justify-content:center}
+.sum-title{font:800 34px/1 var(--cond);text-transform:uppercase;text-align:center}
+.sum-sub{text-align:center;color:var(--muted);font-size:14px}
+.sum-score{font:800 78px/1 var(--cond);text-align:center;font-variant-numeric:tabular-nums}
+.sum-score.pos{color:var(--ok)} .sum-score.neg{color:var(--bad)}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.list{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;display:flex;gap:9px;align-items:center}
+.li .badge{font:800 15px var(--cond);padding:2px 7px;border-radius:6px;background:#3a1418;color:#ffb3b3;flex:none;min-width:44px;text-align:center}
+.li .badge.ok{background:#0d2a1b;color:#9ff0c4}
+.li .badge.warn{background:#3a2a07;color:#ffd27a}
+
+/* ---------- Fenêtres ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:max(12px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.modal.show{display:flex}
+.sheet{background:#11151a;border:1px solid var(--line);border-radius:20px;width:100%;max-width:540px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;font:800 23px var(--cond);text-transform:uppercase;letter-spacing:.4px}
+.sheet-h button{font-size:22px;width:38px;height:38px;border-radius:10px;background:var(--panel2)}
+.sheet-b{padding:4px 16px 16px;overflow:auto;font-size:14px;line-height:1.45;color:#d6dde5;display:flex;flex-direction:column;gap:9px}
+.sheet-b ul,.sheet-b ol{padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.4}
+.bareme{width:100%;border-collapse:collapse;font-size:13px}
+.bareme th,.bareme td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+.bareme th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase}
+.bareme td:nth-child(2){font:800 16px var(--cond);color:#ffb3b3}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}
+.set b{display:block;font-size:15px}
+.set small{display:block;color:var(--muted);font-size:12px}
+.sw{flex:none;width:44px;height:26px;border-radius:99px;background:#2a323c;position:relative;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.set[aria-pressed=true] .sw{background:var(--ok)}
+.set[aria-pressed=true] .sw::after{left:21px}
+.set-h{font:700 13px var(--cond);text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:4px}
+.lp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lpb{aspect-ratio:1;border-radius:50%;background:#fff;border:7px solid var(--red);color:#111;font:700 24px var(--cond)}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+/* ---------- Alertes ---------- */
+.flash{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.85);opacity:0;pointer-events:none;z-index:40;width:min(88vw,430px);text-align:center;padding:18px 20px;border-radius:22px;background:#1b2129;border:2px solid var(--line);transition:opacity .2s,transform .2s;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.flash.bad{background:#4a0d12;border-color:var(--bad)}
+.flash.ok{background:#0d2a1b;border-color:var(--ok)}
+.flash.warn{background:#3a2a07;border-color:var(--warn)}
+.flash b{display:block;font:800 46px/1 var(--cond);text-transform:uppercase}
+.flash span{display:block;margin-top:7px;font-size:15px;opacity:.92}
+.toast{position:fixed;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 44px));transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:41;background:#0d2a1b;border:1px solid #1c5a37;color:#9ff0c4;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;transition:.25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:400px){.tag{display:none}.hud-top{gap:6px}}
+@media (max-height:700px){.unit{display:none}}
+@media (max-height:760px){.how{display:none}}
+@media (max-height:660px){.fine{display:none}.pts{font-size:46px}.btn.primary{padding:13px}}
+@media (orientation:landscape) and (max-height:600px){
+  #home.active{flex-direction:row;max-width:920px;gap:16px}
+  #home .col{flex:1;justify-content:center}
+  #home .col-b{margin-top:0}
+  #drive.active{display:grid;grid-template-columns:1fr minmax(230px,34%);grid-template-rows:auto 1fr auto auto;grid-template-areas:"top top" "main side" "status side" "road side";column-gap:14px;row-gap:6px}
+  #drive .hud-top{grid-area:top}
+  #drive .hud-main{grid-area:main;flex-direction:row;justify-content:space-around}
+  .speed{align-items:flex-start}
+  #drive .hud-status{grid-area:status;font-size:20px;padding:6px}
+  #drive .hud-road{grid-area:road}
+  #drive .hud-side{grid-area:side;justify-content:flex-end}
+  #dSpeed{font-size:min(25vw,50vh,290px)}
+  .sign{--s:min(21vw,38vh,230px)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .pedal{height:clamp(54px,18vh,90px);font-size:15px;letter-spacing:0}
+  #summary.active{max-width:760px}
+  .sum-score{font-size:56px}
+  .sum-grid{grid-template-columns:repeat(6,1fr)}
+  .sum-grid .tile b{font-size:18px}
+  .list .li:nth-child(n+3){display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= ACCUEIL ================= -->
+  <section id="home" class="screen active">
+    <div class="col col-a">
+      <header class="brand">
+        <div class="mini-sign">50</div>
+        <div><h1>Permis à Points</h1><p>Le jeu qui roule avec toi</p></div>
+      </header>
+      <div class="banner" id="banner" hidden></div>
+      <div class="permis" id="permisCard" role="button" tabindex="0" aria-label="Régler mon permis">
+        <div class="permis-head">
+          <span class="eu">F</span>
+          <div><b>PERMIS DE CONDUIRE</b><small id="hType">Permis confirmé</small></div>
+          <span class="adisk" id="hA" hidden title="Disque A : jeune conducteur">A</span><span class="cat">B</span>
+        </div>
+        <div class="permis-body">
+          <div class="pts"><span id="hPts">12</span><small>/ 12 points</small></div>
+          <div class="pips" id="hPips"></div>
+        </div>
+        <div class="permis-foot"><span id="hLevel">Apprenti</span><span id="hRegain"></span></div>
+      </div>
+      <div class="tiles">
+        <div class="tile"><b id="hScore">0</b><small>Score total</small></div>
+        <div class="tile"><b id="hKm">0</b><small>Kilomètres</small></div>
+        <div class="tile"><b id="hTrips">0</b><small>Trajets</small></div>
+      </div>
+      <div class="how">
+        <div><b>−1 à −6</b><small>points par excès de vitesse</small></div>
+        <div><b>📵 −3</b><small>si tu touches le téléphone en roulant</small></div>
+        <div><b>+1</b><small>point tous les 50 km sans faute</small></div>
+      </div>
+    </div>
+    <div class="col col-b">
+      <div class="chips">
+        <button class="chip" id="chipRain" aria-pressed="false">🌧️ Pluie</button>
+        <button class="chip" id="chipPass" aria-pressed="false">👥 Passager</button>
+      </div>
+      <button class="btn primary" id="btnStart">Démarrer un trajet</button>
+      <button class="btn" id="btnDemo">🎮 Mode démo (sans voiture)</button>
+      <div class="icons">
+        <button class="btn" id="btnHistory"><span>🏁</span>Historique</button>
+        <button class="btn" id="btnRules"><span>📖</span>Règles</button>
+        <button class="btn" id="btnSettings"><span>⚙️</span>Réglages</button>
+        <button class="btn" id="btnInstall"><span>📲</span>Installer</button>
+      </div>
+      <p class="fine">Lance le trajet avant de partir, téléphone sur un support. Ensuite, ne touche plus à rien : le jeu te parle.</p>
+    </div>
+  </section>
+
+  <!-- ================= CONDUITE ================= -->
+  <section id="drive" class="screen">
+    <div class="hud-top">
+      <div class="hud-pips" id="dPips"></div>
+      <span class="pts-n" id="dPtsN">12</span>
+      <span class="tag" id="dMode">DÉMO</span>
+      <button class="mini" id="btnRain" aria-pressed="false" title="Pluie">🌧️</button>
+      <span class="combo" id="dCombo">×1</span>
+      <div class="score"><span id="dScore">0</span><small>score</small></div>
+    </div>
+    <div class="hud-main">
+      <div class="speed"><div id="dSpeed">0</div><div class="unit">KM/H</div></div>
+      <div class="sign-wrap">
+        <button class="sign unknown" id="dSign" aria-label="Limitation de vitesse"><span id="dLimit">?</span></button>
+        <div class="sign-note" id="dSignNote"></div>
+      </div>
+    </div>
+    <div class="hud-status" id="dStatus">Recherche du GPS…</div>
+    <div class="hud-road" id="dRoad"></div>
+    <div class="hud-side">
+      <div class="stats">
+        <div><b id="dDist">0,0</b><small>km</small></div>
+        <div><b id="dTime">0:00</b><small>durée</small></div>
+        <div><b id="dInf">0</b><small>infractions</small></div>
+        <div><b id="dFine">0 €</b><small>amendes</small></div>
+      </div>
+      <div class="pedals">
+        <button class="pedal brake" id="pedBrake">◀ FREIN</button>
+        <button class="pedal gas" id="pedGas">ACCÉLÉRER ▶</button>
+      </div>
+      <button class="endbtn" id="btnEnd"><i></i><span id="endLbl">Maintenir pour terminer</span></button>
+      <div class="foot" id="dFoot"></div>
+    </div>
+  </section>
+
+  <!-- ================= BILAN ================= -->
+  <section id="summary" class="screen">
+    <div class="sum-title" id="sTitle">Trajet terminé</div>
+    <div class="sum-sub" id="sSub"></div>
+    <div class="sum-score" id="sScore">0</div>
+    <div class="sum-grid" id="sGrid"></div>
+    <div class="list" id="sList"></div>
+    <button class="btn primary" id="btnSumOk">Accueil</button>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="sheet"><div class="sheet-h"><span id="mTitle"></span><button id="mClose" aria-label="Fermer">✕</button></div><div class="sheet-b" id="mBody"></div></div></div>
+<div class="flash" id="flash"><b id="flashT"></b><span id="flashS"></span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Outils
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const nf0 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtKm = m => nf1.format(m / 1000);
+const fmtDur = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const toRad = d => d * Math.PI / 180, toDeg = r => r * 180 / Math.PI, R_EARTH = 6371000;
+function hav(a, b) { const dLa = toRad(b.lat - a.lat), dLo = toRad(b.lon - a.lon);
+  const s = Math.sin(dLa / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLo / 2) ** 2;
+  return 2 * R_EARTH * Math.asin(Math.min(1, Math.sqrt(s))); }
+function bearing(a, b) { const y = Math.sin(toRad(b.lon - a.lon)) * Math.cos(toRad(b.lat));
+  const x = Math.cos(toRad(a.lat)) * Math.sin(toRad(b.lat)) - Math.sin(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.cos(toRad(b.lon - a.lon));
+  return (toDeg(Math.atan2(y, x)) + 360) % 360; }
+function offset(p, brg, d) { const dr = d / R_EARTH, br = toRad(brg), la = toRad(p.lat), lo = toRad(p.lon);
+  const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
+  const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
+  return { lat: toDeg(la2), lon: toDeg(lo2) }; }
+function angDiff(a, b) { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+
+let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
+const gpsLikely = !!navigator.geolocation && window.isSecureContext && !inFrame;
+
+/* =========================================================
+   Sauvegarde (dans ce navigateur)
+   ========================================================= */
+const KEY = 'permis-a-points.v1', MAXPTS = 12;
+let LS = null; try { LS = window.localStorage; LS.setItem('__pap', '1'); LS.removeItem('__pap'); } catch (e) { LS = null; }
+function freshCareer() { return { lic: null, licAsked: false, points: 12, cap: 12, steps: 0, lastInfrAt: 0, score: 0, km: 0, trips: 0, cleanM: 0, bestScore: 0, history: [] }; }
+let S = { settings: { voice: true, beeps: true, tolerance: true, passenger: false, rain: false }, career: freshCareer() };
+try { const raw = LS && LS.getItem(KEY); if (raw) { const p = JSON.parse(raw);
+  if (p && p.settings) Object.assign(S.settings, p.settings);
+  if (p && p.career) Object.assign(S.career, p.career);
+  if (!Array.isArray(S.career.history)) S.career.history = []; } } catch (e) {}
+function save() { try { LS && LS.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* =========================================================
+   Permis probatoire (règles de service-public.gouv.fr)
+   ========================================================= */
+const MONTH = 30.4375 * 86400000;
+// [mois après l'obtention, points ajoutés si aucune infraction pendant l'année]
+function schedule(aac, form) { return aac ? (form ? [[12, 3], [18, 3]] : [[12, 3], [24, 3]]) : (form ? [[12, 2], [24, 4]] : [[12, 2], [24, 2], [36, 2]]); }
+function licAge(c, now = Date.now()) { return c.lic ? c.lic.ageM + (now - c.lic.setAt) / MONTH : 999; }
+function licInfo(c, now = Date.now()) {
+  const l = c.lic || { aac: false, form: false }, age = licAge(c, now), sch = schedule(l.aac, l.form), end = sch[sch.length - 1][0];
+  return { age, sch, end, inProb: age < end, next: sch.find(x => x[0] > age) || null };
+}
+const isProb = c => !!(c && c.lic) && licInfo(c).inProb;
+function ageLabel(m) { m = Math.max(0, Math.round(m)); const y = Math.floor(m / 12), mo = m % 12;
+  return !y ? `${mo} mois` : `${y} an${y > 1 ? 's' : ''}${mo ? ` et ${mo} mois` : ''}`; }
+const ord = n => n === 1 ? '1re' : n + 'e';
+function licLabel(c) { if (!c.lic) return 'Permis confirmé'; const i = licInfo(c);
+  return i.inProb ? `Jeune conducteur · ${ord(Math.floor(i.age / 12) + 1)} année` : `Permis depuis ${ageLabel(i.age)}`; }
+/* Points de départ d'après les réponses : a = {ageM, aac, form, lost, agoM, grave} */
+function computeLicense(a) {
+  const infrAge = a.lost > 0 ? Math.max(0, a.ageM - a.agoM) : null;
+  const endBase = schedule(a.aac, false).slice(-1)[0][0];
+  const form = !!a.form && !(infrAge != null && infrAge < endBase);   // la formation ne réduit rien après une infraction
+  const sch = schedule(a.aac, form), end = sch[sch.length - 1][0];
+  let cap = 6, prev = 0, steps = 0;
+  for (const [m, inc] of sch) { if (m > a.ageM) break;
+    const blocked = infrAge != null && infrAge >= prev && infrAge < m;   // pas de bonus l'année d'une infraction
+    if (!blocked) cap += inc; prev = m; steps++; }
+  if (a.ageM >= end) cap = 12;
+  const recM = a.lost === 1 ? 6 : (a.grave ? 36 : 24);                  // 1 pt : 6 mois · sinon 2 ans (≤ 68 €) ou 3 ans
+  const back = a.lost > 0 && a.agoM >= recM;
+  return { cap, pts: clamp(cap - (back ? 0 : a.lost), 0, cap), steps, form, formLost: !!a.form && !form, end, inProb: a.ageM < end, recIn: a.lost > 0 && !back ? recM - a.agoM : 0 };
+}
+/* Le temps passe : à chaque anniversaire du probatoire sans infraction, les points montent tout seuls */
+function progressLicense(c, now = Date.now()) {
+  if (!c.lic) return null;
+  const sch = schedule(c.lic.aac, c.lic.form), age = licAge(c, now), at = mm => c.lic.setAt + (mm - c.lic.ageM) * MONTH;
+  let msg = null; c.steps = c.steps || 0; c.cap = c.cap || 12;
+  while (c.steps < sch.length && sch[c.steps][0] <= age) {
+    const [m, inc] = sch[c.steps], prevM = c.steps ? sch[c.steps - 1][0] : 0;
+    const blocked = c.lastInfrAt && c.lastInfrAt >= at(prevM) && c.lastInfrAt < at(m);
+    if (!blocked) { c.cap = Math.min(12, c.cap + inc); c.points = Math.min(c.cap, c.points + inc); msg = `+${inc} points : une année de permis sans infraction !`; }
+    c.steps++;
+    if (c.steps === sch.length) { c.cap = 12; msg = 'Période probatoire terminée !'; }
+  }
+  return msg;
+}
+
+const LEVELS = [[0, 'Apprenti'], [500, 'Conducteur'], [2000, 'Bon conducteur'], [6000, 'Pilote prudent'], [15000, 'Expert de la route'], [40000, 'Légende du code']];
+const level = sc => { let l = LEVELS[0][1]; for (const [min, n] of LEVELS) if (sc >= min) l = n; return l; };
+
+/* Barème officiel (vitesse retenue après tolérance) */
+function sanction(ex, limit) {
+  if (ex >= 50) return { pts: 6, fine: 300, label: 'Grand excès ≥ 50 km/h (délit)' };
+  if (ex >= 40) return { pts: 4, fine: 135, label: 'Excès de 40 à 49 km/h' };
+  if (ex >= 30) return { pts: 3, fine: 135, label: 'Excès de 30 à 39 km/h' };
+  if (ex >= 20) return { pts: 2, fine: 135, label: 'Excès de 20 à 29 km/h' };
+  const fine = limit > 50 ? 68 : 135;
+  if (ex >= 5) return { pts: 1, fine, label: 'Excès de 5 à 19 km/h' };
+  return { pts: 0, fine, label: 'Petit excès (moins de 5 km/h)' };
+}
+/* Pluie + jeune conducteur : 130→110, 110→100, 90→80 */
+const REDUCE = { 130: 110, 110: 100, 90: 80 };
+function adjustLimit(L, career) {
+  if (!L) return L;
+  const rain = S.settings.rain, jc = isProb(career);
+  if ((rain || jc) && REDUCE[L.value]) return { ...L, base: L.value, value: REDUCE[L.value], why: rain ? 'pluie' : 'jeune cond.' };
+  return L;
+}
+
+/* =========================================================
+   Son, voix, écran allumé
+   ========================================================= */
+let actx = null;
+function initAudio() { try { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function beep(freq = 880, dur = .12, count = 1, gap = .07, type = 'square', vol = .18) {
+  if (!S.settings.beeps || !actx) return;
+  try { let t = actx.currentTime + .01;
+    for (let i = 0; i < count; i++) { const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02); t += dur + gap; } } catch (e) {}
+}
+let frVoice = null;
+function pickVoice() { try { const vs = speechSynthesis.getVoices(); frVoice = vs.find(v => /^fr[-_]FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null; } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+let lastSay = { text: '', t: 0 };
+function say(text, urgent = false) {
+  if (!S.settings.voice || !('speechSynthesis' in window)) return;
+  const now = Date.now(); if (text === lastSay.text && now - lastSay.t < 4000) return; lastSay = { text, t: now };
+  try { if (urgent) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {}
+}
+let wakeLock = null;
+async function keepAwake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+function releaseAwake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && trip && !trip.ended) keepAwake(); });
+
+/* =========================================================
+   Limitations : OpenStreetMap (Overpass)
+   ========================================================= */
+const IMPLICIT = { 'FR:urban': 50, 'FR:rural': 80, 'FR:motorway': 130, 'FR:trunk': 110, 'FR:expressway': 110, 'FR:zone30': 30, 'FR:zone:30': 30, 'FR:zone20': 20, 'FR:zone:20': 20, 'FR:living_street': 20, 'FR:walk': 20, 'walk': 20 };
+function parseMaxspeed(v) {
+  if (v == null) return null; v = String(v).split(';')[0].trim(); if (!v) return null;
+  if (IMPLICIT[v] != null) return IMPLICIT[v];
+  let m = v.match(/^(\d+(?:\.\d+)?)\s*(mph|km\/h|kmh)?$/i);
+  if (m) { let n = parseFloat(m[1]); if (m[2] && /mph/i.test(m[2])) n = n * 1.609; return n > 0 && n <= 150 ? Math.round(n) : null; }
+  m = v.match(/^[A-Z]{2}:(urban|rural|motorway|trunk|living_street|zone:?(\d+))$/i);
+  if (m) { if (m[2]) return +m[2]; return { urban: 50, rural: 80, motorway: 130, trunk: 110, living_street: 20 }[m[1].toLowerCase()] || null; }
+  return null;
+}
+const HW_LABEL = { motorway: 'Autoroute', motorway_link: 'Bretelle', trunk: 'Voie rapide', trunk_link: 'Bretelle', primary: 'Route principale', primary_link: 'Bretelle', secondary: 'Route secondaire', secondary_link: 'Bretelle', tertiary: 'Route locale', tertiary_link: 'Bretelle', unclassified: 'Petite route', residential: 'Rue', living_street: 'Zone de rencontre', road: 'Route' };
+const MAJOR = 'motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified';
+const ALLHW = MAJOR + '|residential|living_street|road';
+
+const OSM = {
+  servers: ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'],
+  si: 0, ways: [], center: null, radius: 0, mode: null, lastFetch: 0, wait: 0, fetching: false, fails: 0, status: 'idle', cur: null, pend: null, pendN: 0,
+  reset() { Object.assign(this, { ways: [], center: null, radius: 0, mode: null, lastFetch: 0, wait: 0, fetching: false, fails: 0, status: 'idle', cur: null, pend: null, pendN: 0 }); },
+  maybeFetch(pos, heading, kmh) {
+    const now = Date.now(); if (this.fetching || now - this.lastFetch < this.wait) return;
+    let need = !this.center || hav(pos, this.center) > this.radius * 0.6;
+    if (!need && this.mode === 'major' && kmh < 40) need = true;        // on sort de la grande route : on charge aussi les rues
+    if (!need && !this.cur && now - this.lastFetch > 25000) need = true;
+    if (need) this.query(pos, heading, kmh);
+  },
+  async query(pos, heading, kmh) {
+    this.fetching = true; this.lastFetch = Date.now(); if (!this.ways.length) this.status = 'loading';
+    const fast = kmh > 70, R = fast ? 2500 : 800;
+    const c = (heading != null && kmh > 15) ? offset(pos, heading, R * 0.45) : pos;   // on charge en avance, devant la voiture
+    const q = `[out:json][timeout:25];way(around:${R},${c.lat.toFixed(6)},${c.lon.toFixed(6)})[highway~"^(${fast ? MAJOR : ALLHW})$"];out tags geom qt;`;
+    const ctrl = ('AbortController' in window) ? new AbortController() : null;
+    const to = setTimeout(() => ctrl && ctrl.abort(), 25000);
+    try {
+      const res = await window.fetch(this.servers[this.si], { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }, body: 'data=' + encodeURIComponent(q), signal: ctrl ? ctrl.signal : undefined });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      this.load(await res.json(), c, R, fast ? 'major' : 'all');
+      this.fails = 0; this.wait = 8000; this.status = 'ok';
+    } catch (e) {
+      this.fails++; this.si = (this.si + 1) % this.servers.length; this.wait = Math.min(60000, 4000 * 2 ** (this.fails - 1));
+      if (!this.ways.length) this.status = 'offline';
+    } finally { clearTimeout(to); this.fetching = false; }
+  },
+  load(json, c, R, mode) {
+    const ways = [];
+    for (const el of (json && json.elements) || []) {
+      if (el.type !== 'way' || !Array.isArray(el.geometry)) continue;
+      const g = el.geometry.filter(p => p && p.lat != null && p.lon != null); if (g.length < 2) continue;
+      const t = el.tags || {}; let a = 90, b = -90, cMin = 180, d = -180;
+      for (const p of g) { if (p.lat < a) a = p.lat; if (p.lat > b) b = p.lat; if (p.lon < cMin) cMin = p.lon; if (p.lon > d) d = p.lon; }
+      const ow = t.oneway; const oneway = (ow === 'yes' || ow === '1' || ow === 'true' || t.junction === 'roundabout' || (t.highway === 'motorway' && ow !== 'no')) ? 1 : (ow === '-1' ? -1 : 0);
+      ways.push({ id: el.id, tags: t, g, oneway, bb: [a, b, cMin, d] });
+    }
+    this.ways = ways; this.center = c; this.radius = R; this.mode = mode;
+  },
+  match(pos, heading, kmh, acc) {
+    if (!this.ways.length) { this.cur = null; return null; }
+    const maxD = clamp((acc || 20) * 1.2, 25, 60), kx = 111320 * Math.cos(toRad(pos.lat)), ky = 110574, pLa = maxD / ky, pLo = maxD / kx;
+    const useH = heading != null && kmh > 12, cands = [];
+    for (const w of this.ways) {
+      const bb = w.bb; if (pos.lat < bb[0] - pLa || pos.lat > bb[1] + pLa || pos.lon < bb[2] - pLo || pos.lon > bb[3] + pLo) continue;
+      let best = null; const g = w.g;
+      for (let i = 0; i < g.length - 1; i++) {
+        const ax = (g[i].lon - pos.lon) * kx, ay = (g[i].lat - pos.lat) * ky, bx = (g[i + 1].lon - pos.lon) * kx, by = (g[i + 1].lat - pos.lat) * ky;
+        const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = L2 > 0 ? clamp(-(ax * dx + ay * dy) / L2, 0, 1) : 0;
+        const dd = Math.hypot(ax + t * dx, ay + t * dy);
+        if (dd <= maxD && (!best || dd < best.d)) best = { d: dd, brg: (toDeg(Math.atan2(dx, dy)) + 360) % 360 };
+      }
+      if (!best) continue;
+      let cost = best.d, fwd = w.oneway !== -1;
+      if (useH) { const diff = angDiff(heading, best.brg); fwd = diff <= 90; cost += Math.min(diff, 180 - diff) / 90 * 30;
+        if (w.oneway === 1 && diff > 110) cost += 80; if (w.oneway === -1 && diff < 70) cost += 80; }
+      cands.push({ w, cost, fwd, d: best.d });
+    }
+    if (!cands.length) { this.cur = null; this.pend = null; this.pendN = 0; return null; }
+    cands.sort((x, y) => x.cost - y.cost);
+    let pick = cands[0];
+    const cur = this.cur && cands.find(x => x.w.id === this.cur.w.id);
+    if (cur && pick !== cur) {
+      if (cur.cost <= pick.cost + 8) { pick = cur; this.pend = null; this.pendN = 0; }
+      else { this.pendN = (this.pend === pick.w.id) ? this.pendN + 1 : 1; this.pend = pick.w.id;
+        if (this.pendN < 2) pick = cur; else { this.pend = null; this.pendN = 0; } }
+    } else { this.pend = null; this.pendN = 0; }
+    this.cur = pick; return pick;
+  },
+  isUrban(pos) {
+    if (this.mode !== 'all') return false;
+    const pLa = 150 / 110574, pLo = 150 / (111320 * Math.cos(toRad(pos.lat))); let n = 0;
+    for (const w of this.ways) { const h = w.tags.highway; if (h !== 'residential' && h !== 'living_street') continue;
+      const bb = w.bb; if (pos.lat < bb[0] - pLa || pos.lat > bb[1] + pLa || pos.lon < bb[2] - pLo || pos.lon > bb[3] + pLo) continue;
+      if (++n >= 3) return true; }
+    return false;
+  },
+  limitFor(c, pos) {
+    const t = c.w.tags; let v = parseMaxspeed(t[c.fwd ? 'maxspeed:forward' : 'maxspeed:backward']);
+    if (v == null) v = parseMaxspeed(t.maxspeed);
+    if (v == null) for (const k of ['maxspeed:type', 'source:maxspeed', 'zone:maxspeed']) { v = parseMaxspeed(t[k]); if (v != null) break; }
+    if (v != null) return { value: v, estimated: false };
+    const h = t.highway, urban = this.isUrban(pos);
+    const def = { motorway: 130, motorway_link: 90, trunk: c.w.oneway ? 110 : 80, trunk_link: 70, living_street: 20, residential: 50, road: 50 }[h];
+    return { value: def != null ? def : (urban ? 50 : 80), estimated: true };
+  },
+  roadName(c) { const t = c.w.tags, p = []; if (t.ref) p.push(t.ref); if (t.name) p.push(t.name); return p.join(' · ') || HW_LABEL[t.highway] || 'Route'; }
+};
+
+/* =========================================================
+   GPS
+   ========================================================= */
+const GPS = {
+  watch: null, prev: null, kmh: 0, heading: null, lastFix: 0, acc: 999, onFix: null,
+  start(onFix, onErr) { Object.assign(this, { prev: null, hist: [], kmh: 0, heading: null, lastFix: 0, acc: 999, onFix });
+    try { this.watch = navigator.geolocation.watchPosition(p => this.onPos(p), e => onErr(e), { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); }
+    catch (e) { onErr({ code: 1 }); } },
+  stop() { if (this.watch != null) try { navigator.geolocation.clearWatch(this.watch); } catch (e) {} this.watch = null; },
+  onPos(p) {
+    const c = p.coords, t = p.timestamp || Date.now(), cur = { lat: c.latitude, lon: c.longitude, t }, acc = c.accuracy || 999;
+    let v = (c.speed != null && isFinite(c.speed) && c.speed >= 0) ? c.speed * 3.6 : null, d = 0, dt = 0;
+    if (this.prev) { d = hav(this.prev, cur); dt = (t - this.prev.t) / 1000; if (dt <= 0) return; }
+    // Pas de vitesse fournie par le téléphone : on la calcule sur ~1 s de positions
+    this.hist = (this.hist || []).filter(h => t - h.t <= 4000); this.hist.push(cur);
+    if (v == null && this.hist.length > 1) {
+      let ref = null; for (let i = this.hist.length - 2; i >= 0; i--) { ref = this.hist[i]; if (t - ref.t >= 1000) break; }
+      const rdt = (t - ref.t) / 1000; if (rdt > .4) v = hav(ref, cur) / rdt * 3.6;
+    }
+    if (v == null) v = 0; if (v > 260) v = this.kmh;
+    this.kmh = this.lastFix ? this.kmh * .3 + v * .7 : v; if (this.kmh < 2.5) this.kmh = 0;
+    let h = (c.heading != null && isFinite(c.heading) && v > 8) ? c.heading : null;
+    if (h == null && this.prev && d > 8) h = bearing(this.prev, cur); if (h != null) this.heading = h;
+    let dDist = 0;
+    if (this.prev && acc < 40 && this.kmh > 3) { const plaus = (Math.max(v, this.kmh) / 3.6) * dt * 1.6 + 15; if (d < plaus) dDist = d; }
+    this.acc = acc; this.lastFix = Date.now(); this.prev = cur;
+    this.onFix && this.onFix({ pos: cur, kmh: this.kmh, heading: this.heading, acc, dDist, t: Date.now() });
+  }
+};
+
+/* =========================================================
+   Moteur de jeu : un trajet
+   ========================================================= */
+class Trip {
+  constructor(demo) {
+    Object.assign(this, { demo, start: Date.now(), score: 0, combo: 1, maxCombo: 1, streakM: 0, partM: 0, dist: 0, kmh: 0, maxKmh: 0,
+      infr: [], harsh: 0, fines: 0, ptsLost: 0, ptsGained: 0, phoneWarned: false, lastPhone: 0, ep: null, overSince: null, underSince: null,
+      graceUntil: 0, lastLimit: null, limit: null, status: 'none', excess: 0, buf: [], lastHarsh: 0, perfect: true, ended: false, road: '', gameOver: false });
+    this.career = demo ? { ...S.career, history: [], cleanM: 0 } : S.career;
+    this.regainEvery = demo ? 2000 : 50000;
+  }
+  tol(kmh) { return S.settings.tolerance ? (kmh < 100 ? 5 : kmh * .05) : 0; }
+
+  /* f = { t, kmh, dDist, acc, limit:{value, estimated, road, ...} | null, gpsOk } */
+  tick(f) {
+    if (this.ended) return;
+    const t = f.t; this.kmh = f.kmh; this.maxKmh = Math.max(this.maxKmh, f.kmh); this.dist += f.dDist;
+    if (f.limit && f.limit.road) this.road = f.limit.road;
+    this.harshCheck(t, f.kmh, f.acc);
+    const L = f.limit && f.limit.value ? f.limit : null, lv = L ? L.value : null;
+    if (lv !== this.lastLimit) {
+      if (this.ep) this.closeEp();
+      if (lv != null && this.lastLimit != null && lv < this.lastLimit) this.graceUntil = t + 7000;   // 7 s pour ralentir
+      this.overSince = null; this.lastLimit = lv;
+    }
+    this.limit = L;
+    if (!L || !f.gpsOk) { this.status = f.gpsOk ? 'none' : 'gps'; this.overSince = null; if (this.ep && !f.gpsOk) this.closeEp(); return; }
+
+    const ex = (f.kmh - this.tol(f.kmh)) - lv; this.excess = ex;
+    if (ex > 0) {
+      this.underSince = null;
+      if (t < this.graceUntil) this.status = 'grace';
+      else {
+        if (this.overSince == null) this.overSince = t;
+        if (!this.ep && t - this.overSince >= 3000) this.ep = { max: ex, maxKmh: f.kmh, limit: lv, est: !!L.estimated, road: this.road };
+        if (this.ep) { if (ex > this.ep.max) { this.ep.max = ex; this.ep.maxKmh = f.kmh; } this.status = 'bad'; }
+        else this.status = 'over';
+      }
+    } else {
+      this.overSince = null;
+      if (this.ep) { if (this.underSince == null) this.underSince = t; if (t - this.underSince >= 2000) this.closeEp(); }
+      this.status = this.ep ? 'bad' : (f.kmh > lv ? 'warn' : 'ok');
+    }
+
+    if (this.status === 'ok') {
+      this.streakM += f.dDist; this.partM += f.dDist;
+      while (this.partM >= 100) { this.partM -= 100; this.score += this.combo; }
+      const nc = Math.min(5, 1 + Math.floor(this.streakM / 5000));
+      if (nc > this.combo) { this.combo = nc; this.maxCombo = Math.max(this.maxCombo, nc); toast(`Combo ×${nc} !`); say(`Combo fois ${nc}`); beep(1320, .08, 2, .05, 'sine'); }
+    }
+    if (!this.ep) {
+      this.career.cleanM = (this.career.cleanM || 0) + f.dDist;
+      if (this.career.cleanM >= this.regainEvery) { this.career.cleanM -= this.regainEvery; this.regain(); }
+    }
+  }
+
+  closeEp() {
+    const ep = this.ep; this.ep = null; this.underSince = null; if (!ep) return;
+    const s = sanction(ep.max, ep.limit), pts = ep.est ? 0 : s.pts, fine = ep.est ? 0 : s.fine;
+    const pen = Math.round((s.pts + 1) * 100 * (ep.est ? .5 : 1));
+    this.score -= pen; this.combo = 1; this.streakM = 0; this.partM = 0; this.career.cleanM = 0; this.perfect = false;
+    this.fines += fine;
+    this.infr.push({ type: 'speed', kmh: Math.round(ep.maxKmh), limit: ep.limit, excess: Math.max(0, Math.floor(ep.max)), pts, fine, est: ep.est, road: ep.road || '', label: s.label, pen });
+    flash(pts > 0 ? `−${pts} point${pts > 1 ? 's' : ''}` : (ep.est ? 'Excès' : 'Petit excès'),
+      `${Math.round(ep.maxKmh)} km/h pour ${ep.limit}${ep.est ? ' (limite estimée)' : ''}${fine ? ' · ' + fine + ' €' : ''} · −${pen} score`, 'bad');
+    say(pts > 0 ? `Moins ${pts} point${pts > 1 ? 's' : ''}` : 'Excès de vitesse, pas de point retiré', true);
+    this.losePoints(pts);
+  }
+  losePoints(n) {
+    if (n <= 0) return; this.ptsLost += n; this.career.points = Math.max(0, this.career.points - n); this.career.lastInfrAt = Date.now();
+    if (!this.demo) save();
+    if (this.career.points <= 0 && !this.gameOver) { this.gameOver = true; setTimeout(() => endTrip(), 2600); }
+  }
+  regain() {
+    if (this.career.points >= (this.career.cap || MAXPTS)) return;
+    this.career.points++; this.ptsGained++;
+    flash('+1 point', 'Récupéré grâce à ta conduite sans infraction', 'ok'); say('Un point récupéré'); beep(880, .1, 3, .05, 'sine');
+    if (!this.demo) save();
+  }
+  harshCheck(t, kmh, acc) {
+    if (acc > 25) return;
+    const v = kmh / 3.6; this.buf.push([t, v]); while (this.buf.length && t - this.buf[0][0] > 3000) this.buf.shift();
+    let ref = null; for (let i = this.buf.length - 1; i >= 0; i--) if (t - this.buf[i][0] >= 1000) { ref = this.buf[i]; break; }
+    if (this.t0 == null) this.t0 = t;
+    if (!ref || t - this.lastHarsh < 6000 || t - this.t0 < 5000) return;   // 5 s d'échauffement du GPS
+    const dt = (t - ref[0]) / 1000; if (dt > 2.5) return;
+    const a = (v - ref[1]) / dt;
+    if (a <= -3.9 && ref[1] > 20 / 3.6) { this.lastHarsh = t; this.harsh++; this.score -= 25; this.perfect = false;
+      flash('Freinage brusque', '−25 score · anticipe davantage', 'warn'); say('Freinage brusque'); beep(440, .15, 2); }
+    else if (a >= 3.6 && v > 10 / 3.6) { this.lastHarsh = t; this.harsh++; this.score -= 15; this.perfect = false;
+      flash('Accélération brusque', '−15 score · douceur sur la pédale', 'warn'); say('Accélération brusque'); beep(440, .15, 2); }
+  }
+  phoneTouch() {
+    if (this.demo || S.settings.passenger || this.ended || this.kmh < 10) return false;
+    const now = Date.now(); if (now - this.lastPhone < 15000) return true; this.lastPhone = now;
+    if (!this.phoneWarned) { this.phoneWarned = true;
+      flash('📵 Pas touche !', 'Avertissement : la prochaine fois en roulant, c’est −3 points', 'warn'); say('Ne touche pas au téléphone en roulant', true); beep(520, .2, 2); }
+    else { this.perfect = false; this.fines += 135; this.score -= 400; this.combo = 1; this.streakM = 0; this.career.cleanM = 0;
+      this.infr.push({ type: 'phone', pts: 3, fine: 135, pen: 400, road: this.road });
+      flash('−3 points', 'Téléphone tenu en main en roulant · 135 €', 'bad'); say('Téléphone au volant. Moins 3 points', true); this.losePoints(3); }
+    return true;
+  }
+}
+
+/* =========================================================
+   Démo (route simulée)
+   ========================================================= */
+const DEMO_ROUTE = [
+  { name: 'Rue Jean Jaurès', limit: 50, len: 700 }, { name: 'Zone 30 · École', limit: 30, len: 300 },
+  { name: 'Avenue de la Gare', limit: 50, len: 500 }, { name: 'D910 · Route départementale', limit: 80, len: 1800 },
+  { name: 'Traversée de village', limit: 50, len: 500 }, { name: 'N141 · Voie express', limit: 110, len: 2200 },
+  { name: 'A10 · Autoroute', limit: 130, len: 3200 }, { name: 'Bretelle de sortie', limit: 70, len: 500 },
+  { name: 'D1000', limit: 90, len: 1500 }, { name: 'Entrée de ville', limit: 50, len: 700 }
+].map((s, i) => ({ ...s, idx: i }));
+const DEMO_LEN = DEMO_ROUTE.reduce((a, s) => a + s.len, 0);
+function sectionAt(x) { let acc = 0; for (const s of DEMO_ROUTE) { acc += s.len; if (x < acc) return s; } return DEMO_ROUTE[0]; }
+let sim = null, simTimer = null;
+function simStep() {
+  if (!sim || !trip || trip.ended) return;
+  const now = performance.now(), dt = Math.min(.25, (now - sim.last) / 1000); sim.last = now;
+  let a;
+  if (sim.brake) { sim.brakeT += dt; a = -(sim.brakeT < .8 ? 2.5 : Math.min(6.5, 2.5 + (sim.brakeT - .8) * 4)); }
+  else { sim.brakeT = 0; a = sim.gas ? 2.6 - sim.v * .008 : -.35 - sim.v * .006; }
+  sim.v = clamp(sim.v + a * dt, 0, 190 / 3.6);
+  const dd = sim.v * dt; sim.x = (sim.x + dd) % DEMO_LEN;
+  const sec = sectionAt(sim.x);
+  trip.tick({ t: Date.now(), kmh: sim.v * 3.6, dDist: dd, acc: 5, limit: buildLimit({ value: sec.limit, estimated: false, road: sec.name, wayId: 'demo' + sec.idx }), gpsOk: true });
+  render();
+}
+
+/* =========================================================
+   Déroulement d'un trajet
+   ========================================================= */
+let trip = null, uiTimer = null, override = null;
+const UIS = { lastStatus: null, lastBeep: 0, annV: null, pendV: null, pendT: 0, lastSign: null };
+
+function buildLimit(L) {
+  if (override) {
+    if (L && L.wayId !== override.wayId) override = null;
+    else L = { value: override.value, estimated: false, manual: true, road: L ? L.road : 'Limite manuelle', wayId: L ? L.wayId : null };
+  }
+  return adjustLimit(L, trip ? trip.career : S.career);
+}
+function currentWayId() { if (!trip) return null; if (trip.demo) return sim ? 'demo' + sectionAt(sim.x).idx : null; return OSM.cur ? OSM.cur.w.id : null; }
+
+function beginTrip(demo) {
+  initAudio(); keepAwake(); override = null;
+  Object.assign(UIS, { lastStatus: null, lastBeep: 0, annV: null, pendV: null, pendT: 0, lastSign: null });
+  trip = new Trip(demo);
+  $('dMode').style.display = demo ? '' : 'none';
+  $('endLbl').textContent = demo ? 'Maintenir pour terminer' : 'À l’arrêt : maintenir pour terminer';
+  show('drive'); clearInterval(uiTimer); uiTimer = setInterval(uiTick, 500); render();
+}
+function startReal() {
+  if (!navigator.geolocation || !window.isSecureContext) { openModal('GPS indisponible', gpsHelp(inFrame ? 'frame' : 'insecure')); return; }
+  beginTrip(false); if (!inFrame) say('Trajet démarré. Bonne route !'); OSM.reset(); GPS.start(onFix, onGpsErr);
+}
+function startDemo() {
+  beginTrip(true); say('Mode démo. Maintiens accélérer pour rouler.');
+  sim = { x: 0, v: 0, gas: false, brake: false, brakeT: 0, last: performance.now() };
+  clearInterval(simTimer); simTimer = setInterval(simStep, 100);
+}
+function onFix(f) {
+  if (!trip || trip.ended) return;
+  OSM.maybeFetch(f.pos, f.heading, f.kmh);
+  const c = OSM.match(f.pos, f.heading, f.kmh, f.acc);
+  let L = null; if (c) L = { ...OSM.limitFor(c, f.pos), road: OSM.roadName(c), wayId: c.w.id };
+  trip.tick({ t: f.t, kmh: f.kmh, dDist: f.dDist, acc: f.acc, limit: buildLimit(L), gpsOk: f.acc <= 50 });
+  render();
+}
+function onGpsErr(e) {
+  if (!trip || trip.ended || trip.demo) return;
+  if (e && e.code === 1 && !GPS.lastFix) { abortTrip(); openModal('GPS bloqué', gpsHelp(inFrame ? 'frame' : 'denied')); }
+  else render();
+}
+function uiTick() {
+  if (!trip || trip.ended) return;
+  if (!trip.demo && GPS.lastFix && Date.now() - GPS.lastFix > 8000)
+    trip.tick({ t: Date.now(), kmh: trip.kmh, dDist: 0, acc: 999, limit: trip.limit, gpsOk: false });
+  render();
+}
+function stopSources() { GPS.stop(); clearInterval(simTimer); simTimer = null; clearInterval(uiTimer); uiTimer = null; sim = null; }
+function abortTrip() { if (trip) trip.ended = true; stopSources(); releaseAwake(); trip = null; goHome(); }
+
+function endTrip() {
+  const tr = trip; if (!tr || tr.ended) return;
+  if (tr.ep) tr.closeEp();
+  tr.ended = true; stopSources(); releaseAwake();
+  const gameOver = tr.career.points <= 0;
+  let bonus = 0; if (!gameOver && tr.perfect && tr.dist >= 2000) { bonus = 100; tr.score += bonus; }
+  const counted = !tr.demo && tr.dist >= 100;
+  const rec = { date: Date.now(), km: Math.round(tr.dist / 10) / 100, score: tr.score, inf: tr.infr.length, pts: tr.ptsGained - tr.ptsLost, fines: tr.fines, maxKmh: Math.round(tr.maxKmh), dur: Date.now() - tr.start };
+  if (counted) { const c = S.career; c.score = Math.max(0, c.score + tr.score); c.km += tr.dist / 1000; c.trips++;
+    c.bestScore = Math.max(c.bestScore || 0, tr.score); c.history.unshift(rec); c.history = c.history.slice(0, 20); }
+  if (!tr.demo) save();
+  showSummary(tr, rec, bonus, gameOver, counted);
+}
+
+/* =========================================================
+   Affichage
+   ========================================================= */
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id !== 'drive') document.body.className = ''; }
+function goHome() { show('home'); renderHome(); }
+function setPips(el, n, cap = MAXPTS) { let h = ''; for (let i = 0; i < MAXPTS; i++) h += `<i class="pip${i < n ? ' on' : i >= cap ? ' lock' : ''}"></i>`; el.innerHTML = h; }
+let flashT = 0;
+function flash(title, sub, kind) { const el = $('flash'); $('flashT').textContent = title; $('flashS').textContent = sub; el.className = 'flash show ' + kind; clearTimeout(flashT); flashT = setTimeout(() => { el.className = 'flash ' + kind; }, 2800); }
+let toastT = 0;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+
+function renderHome() {
+  const c = S.career;
+  const pm = progressLicense(c); if (pm) { save(); setTimeout(() => toast(pm), 600); }
+  $('hPts').textContent = c.points; setPips($('hPips'), c.points, c.cap);
+  $('hType').textContent = licLabel(c); $('hA').hidden = !isProb(c);
+  $('hLevel').textContent = '🏅 ' + level(c.score);
+  const li = licInfo(c);
+  $('hRegain').textContent = !c.lic ? 'Touche pour régler ton permis' : c.points < c.cap ? `+1 point dans ${nf0.format(Math.max(1, Math.ceil((50000 - (c.cleanM || 0)) / 1000)))} km`
+    : li.inProb && li.next ? `+${li.next[1]} pts dans ${ageLabel(li.next[0] - li.age)}` : 'Capital complet';
+  $('hScore').textContent = nf0.format(c.score); $('hKm').textContent = c.km < 100 ? nf1.format(c.km) : nf0.format(c.km); $('hTrips').textContent = c.trips;
+  $('chipRain').setAttribute('aria-pressed', S.settings.rain); $('chipPass').setAttribute('aria-pressed', S.settings.passenger);
+  const b = $('banner');
+  if (!gpsLikely) { b.hidden = false;
+    b.innerHTML = inFrame ? 'Ici, dans Claude, le GPS est bloqué : seul le <b>mode démo</b> marche. Pour jouer en voiture, mets le jeu en ligne → <button data-open="install">comment faire</button>'
+      : 'Le GPS a besoin d’une adresse en <b>https</b>. → <button data-open="install">comment faire</button>'; }
+  else b.hidden = true;
+}
+
+function audioCues(tr) {
+  const now = Date.now(), st = tr.status;
+  if (st !== UIS.lastStatus) { if (st === 'over') beep(990, .09, 2, .06); if (st === 'bad') say('Excès de vitesse !', true); UIS.lastStatus = st; }
+  if (st === 'bad' && now - UIS.lastBeep > 2500) { UIS.lastBeep = now; beep(1200, .11, 3, .05, 'square', .22); }
+  const v = tr.limit ? tr.limit.value : null;
+  if (v !== UIS.pendV) { UIS.pendV = v; UIS.pendT = now; }
+  else if (v != null && v !== UIS.annV && now - UIS.pendT >= 1200) { UIS.annV = v; say(`Limitation ${v}`); beep(660, .08, 1, 0, 'sine', .14); }
+}
+
+function render() {
+  const tr = trip; if (!tr) return;
+  const c = tr.career, L = tr.limit, lv = L ? L.value : null, st = tr.status;
+  $('dSpeed').textContent = Math.round(tr.kmh);
+  setPips($('dPips'), c.points, c.cap); $('dPtsN').textContent = c.points;
+  $('dScore').textContent = nf0.format(tr.score);
+  const cb = $('dCombo'); cb.textContent = '×' + tr.combo; cb.style.visibility = tr.combo > 1 ? 'visible' : 'hidden';
+  const sg = $('dSign');
+  if (lv !== UIS.lastSign) { sg.classList.remove('pop'); void sg.offsetWidth; if (lv != null) sg.classList.add('pop'); UIS.lastSign = lv; }
+  $('dLimit').textContent = lv != null ? lv : '?';
+  sg.classList.toggle('unknown', lv == null); sg.classList.toggle('est', !!(L && L.estimated));
+  let note = '';
+  if (!L) note = tr.demo ? '' : (OSM.status === 'loading' ? 'chargement…' : OSM.status === 'offline' ? 'hors ligne' : 'inconnue');
+  else if (L.manual) note = 'manuelle'; else if (L.why) note = `${L.why} (${L.base})`; else if (L.estimated) note = 'estimée'; else note = tr.demo ? 'démo' : 'OpenStreetMap';
+  $('dSignNote').textContent = note;
+
+  const cls = { ok: 'ok', warn: 'warn', grace: 'warn', over: 'warn', bad: 'bad' }[st] || 'none';
+  document.body.className = 'st-' + cls + (tr.demo ? ' demo' : '');
+  let msg = '';
+  switch (st) {
+    case 'ok': msg = tr.combo > 1 ? `Conduite propre · combo ×${tr.combo}` : 'Conduite propre'; break;
+    case 'warn': msg = 'Tu frôles la limite'; break;
+    case 'grace': msg = `Limite ${lv} : ralentis (${Math.max(0, Math.ceil((tr.graceUntil - Date.now()) / 1000))} s)`; break;
+    case 'over': msg = 'Ralentis !'; break;
+    case 'bad': { const ep = tr.ep, ex = Math.max(tr.excess, ep ? ep.max : 0), s = sanction(ex, lv);
+      msg = `Excès +${Math.floor(Math.max(0, tr.excess > 0 ? tr.excess : ex))} km/h → ${ep && ep.est ? 'limite estimée' : (s.pts ? `−${s.pts} pt${s.pts > 1 ? 's' : ''}` : 'amende')}`; break; }
+    case 'gps': msg = 'Signal GPS faible…'; break;
+    default: msg = tr.demo ? '' : (!GPS.lastFix ? 'Recherche du GPS…' : OSM.status === 'loading' ? 'Recherche de la limitation…'
+      : OSM.status === 'offline' ? 'Limitations indisponibles (réseau)' : 'Limite inconnue ici · pas de pénalité');
+  }
+  $('dStatus').textContent = msg;
+  $('dRoad').textContent = tr.road || '';
+  $('dDist').textContent = fmtKm(tr.dist); $('dTime').textContent = fmtDur(Date.now() - tr.start);
+  $('dInf').textContent = tr.infr.length; $('dFine').textContent = nf0.format(tr.fines) + ' €';
+  $('dFoot').textContent = tr.demo ? 'Démo : ne compte pas dans ta carrière · flèches ↑ ↓ au clavier'
+    : `${GPS.lastFix ? 'GPS ±' + Math.round(GPS.acc) + ' m' : 'GPS : recherche…'}${S.settings.passenger ? ' · mode passager' : ''} · limitations © contributeurs OpenStreetMap`;
+  $('btnRain').setAttribute('aria-pressed', S.settings.rain);
+  audioCues(tr);
+}
+
+function showSummary(tr, rec, bonus, gameOver, counted) {
+  clearTimeout(flashT); $('flash').className = 'flash';
+  $('sTitle').textContent = gameOver ? '💥 Permis annulé' : 'Trajet terminé';
+  $('sSub').textContent = gameOver ? (tr.demo ? 'Plus aucun point (démo : rien n’est perdu).' : 'Plus aucun point. Retour à l’auto-école !')
+    : tr.demo ? 'Démo · ne compte pas dans ta carrière' : counted ? `Niveau : ${level(S.career.score)}` : 'Trajet trop court : non compté';
+  const sc = $('sScore'); sc.textContent = (tr.score > 0 ? '+' : '') + nf0.format(tr.score); sc.className = 'sum-score ' + (tr.score >= 0 ? 'pos' : 'neg');
+  const net = tr.ptsGained - tr.ptsLost;
+  const cell = (v, l) => `<div class="tile"><b>${v}</b><small>${l}</small></div>`;
+  $('sGrid').innerHTML = cell(fmtKm(tr.dist) + ' km', 'Distance') + cell(fmtDur(rec.dur), 'Durée') + cell(rec.maxKmh + ' km/h', 'Vitesse max')
+    + cell(tr.infr.length, tr.infr.length > 1 ? 'Infractions' : 'Infraction') + cell(nf0.format(tr.fines) + ' €', 'Amendes') + cell((net > 0 ? '+' : '') + net, 'Points permis');
+  const items = [];
+  if (bonus) items.push(`<div class="li"><span class="badge ok">+${bonus}</span>Trajet parfait : aucune faute !</div>`);
+  if (tr.ptsGained) items.push(`<div class="li"><span class="badge ok">+${tr.ptsGained} pt</span>Point(s) récupéré(s) en roulant proprement</div>`);
+  for (const i of tr.infr.slice(-4).reverse()) {
+    if (i.type === 'phone') items.push(`<div class="li"><span class="badge">−3 pts</span>Téléphone en main en roulant · 135 €</div>`);
+    else items.push(`<div class="li"><span class="badge">${i.pts ? '−' + i.pts + ' pt' + (i.pts > 1 ? 's' : '') : '0 pt'}</span>${i.kmh} km/h pour ${i.limit}${i.est ? ' (estimée)' : ''}${i.road ? ' · ' + esc(i.road) : ''}</div>`);
+  }
+  if (tr.harsh) items.push(`<div class="li"><span class="badge warn">${tr.harsh}×</span>Freinage(s) / accélération(s) brusque(s)</div>`);
+  if (!items.length) items.push(`<div class="li"><span class="badge ok">✓</span>Rien à signaler.</div>`);
+  $('sList').innerHTML = items.slice(0, 5).join('');
+  const ok = $('btnSumOk');
+  ok.textContent = gameOver && !tr.demo ? 'Repasser le permis (6 points)' : 'Accueil';
+  ok.onclick = () => { if (gameOver && !tr.demo) { const c = S.career; Object.assign(c, { lic: { ageM: 0, setAt: Date.now(), aac: false, form: false }, points: 6, cap: 6, steps: 0, lastInfrAt: 0, cleanM: 0 }); save(); } trip = null; goHome(); };
+  show('summary');
+}
+
+/* =========================================================
+   Fenêtres
+   ========================================================= */
+function openModal(title, html, mount) { $('mTitle').textContent = title; const b = $('mBody'); b.onclick = null; b.innerHTML = html; b.scrollTop = 0; $('modal').classList.add('show'); mount && mount(b); }
+function closeModal() { $('modal').classList.remove('show'); }
+$('mClose').onclick = closeModal;
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function gpsHelp(kind) {
+  const intro = {
+    frame: '<p>Le GPS est bloqué ici, dans Claude. Tu peux essayer le <b>mode démo</b> tout de suite. Pour jouer pour de vrai en voiture, il faut ouvrir le jeu depuis ton propre lien.</p>',
+    insecure: '<p>Le GPS ne marche que sur une adresse en <b>https</b>. Mets le jeu en ligne (gratuit) :</p>',
+    denied: '<p>La localisation a été refusée. Autorise-la pour ce site :</p><ul><li><b>Android / Chrome</b> : ⋮ › Paramètres › Paramètres des sites › Position.</li><li><b>iPhone</b> : Réglages › Confidentialité › Service de localisation › Safari (ou Chrome) › « Lorsque l’app est active » + « Position exacte ».</li></ul>'
+  }[kind] || '';
+  return intro + (kind === 'denied' ? '' : `<button class="btn" data-open="install">📲 Comment mettre le jeu en ligne</button><button class="btn" data-open="demo">🎮 Lancer le mode démo</button>`);
+}
+const RULES = `
+<p>Le téléphone suit ta vitesse au GPS et lit la limitation de la route (OpenStreetMap). Tu gagnes du score en restant dans les clous, et tu perds des points de permis <b>comme en vrai</b>.</p>
+<table class="bareme"><tr><th>Excès retenu *</th><th>Points</th><th>Amende</th></tr>
+<tr><td>moins de 5 km/h</td><td>0</td><td>68 € / 135 € **</td></tr>
+<tr><td>5 à 19 km/h</td><td>−1</td><td>68 € / 135 € **</td></tr>
+<tr><td>20 à 29 km/h</td><td>−2</td><td>135 €</td></tr>
+<tr><td>30 à 39 km/h</td><td>−3</td><td>135 €</td></tr>
+<tr><td>40 à 49 km/h</td><td>−4</td><td>135 €</td></tr>
+<tr><td>50 km/h et plus</td><td>−6</td><td>300 € (délit)</td></tr></table>
+<p class="hint">* après la tolérance radar : 5 km/h sous 100 km/h, 5 % au-dessus. ** 135 € si la route est limitée à 50 ou moins. Il faut rester 3 s au-dessus pour que ça compte, et tu as 7 s pour ralentir quand la limite baisse.</p>
+<ul>
+<li>📵 Toucher le téléphone en roulant : la 1re fois avertissement, ensuite <b>−3 points</b>.</li>
+<li>🛑 Freinage brusque −25 score · 🚀 accélération brusque −15.</li>
+<li>✅ +1 score tous les 100 m sous la limite, combo ×2 → ×5 tous les 5 km sans faute. Trajet parfait (2 km et plus) : +100.</li>
+<li>➕ +1 point de permis tous les 50 km sans infraction (12 max).</li>
+<li>🌧️ Pluie ou jeune conducteur : 130 → 110, 110 → 100, 90 → 80.</li>
+<li>🎓 Jeune conducteur : 6 points au départ, puis +2 par an pendant 3 ans (+3 par an pendant 2 ans en conduite accompagnée). Le jeu ajoute ces points tout seul à chaque anniversaire de permis, sauf si tu as perdu des points dans l’année.</li>
+<li>💥 0 point = permis annulé : tu repars en jeune conducteur avec 6 points.</li>
+</ul>
+<p class="hint">Panneau en pointillés = limite <b>estimée</b> (pas de donnée exacte) : pas de retrait de points. Si le panneau est faux, touche-le à l’arrêt pour corriger. Les vrais panneaux ont toujours raison. Données © contributeurs OpenStreetMap.</p>`;
+const INSTALL = `
+<p>Dans Claude, le GPS est bloqué. Pour jouer en voiture, ouvre le jeu depuis ton propre lien en <b>https</b>. Le plus simple :</p>
+<ol>
+<li><b>GitHub Pages</b> (gratuit, permanent) : sur <a href="https://github.com" target="_blank" rel="noopener">github.com</a>, crée un dépôt public (ex. <code>permis</code>), « Add file › Upload files », envoie le fichier du jeu nommé <code>index.html</code>. Puis Settings › Pages › Branch <code>main</code> › Save. Ton lien : <code>https://ton-pseudo.github.io/permis/</code></li>
+<li><b>Ou Netlify Drop</b> (depuis un PC) : <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>, glisse un dossier qui contient <code>index.html</code>, puis crée un compte gratuit pour garder le site.</li>
+<li>Sur le téléphone : ouvre ton lien, puis « Ajouter à l’écran d’accueil ». Autorise la localisation <b>précise</b>.</li>
+</ol>
+<p class="hint">Pendant le trajet, le jeu doit rester affiché (il garde l’écran allumé). S’il passe derrière Waze ou Maps, le GPS se met en pause. Lance-le avant de démarrer, téléphone fixé sur un support.</p>`;
+
+function openSettings() {
+  const s = S.settings, c = S.career;
+  const tg = (k, l, d) => `<button class="set" data-k="${k}" aria-pressed="${!!s[k]}"><span><b>${l}</b><small>${d}</small></span><i class="sw"></i></button>`;
+  openModal('Réglages',
+    tg('voice', 'Annonces vocales', 'Limitations, excès, points perdus') + tg('beeps', 'Bips d’alerte', 'Signal sonore quand tu dépasses')
+    + tg('tolerance', 'Tolérance radar', '5 km/h sous 100, 5 % au-dessus (comme les vrais radars)') + tg('passenger', 'Mode passager', 'Toucher le téléphone ne coûte rien')
+    + tg('rain', 'Pluie', '130 → 110, 110 → 100, 90 → 80')
+    + `<div class="set-h">Mon permis</div><button class="btn" id="btnLic">🪪 ${esc(licLabel(c))} · ${c.points} pts · modifier</button>
+    <button class="btn danger" id="btnReset">Remettre la carrière à zéro</button>`,
+    b => {
+      b.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const k = x.dataset.k; s[k] = !s[k]; x.setAttribute('aria-pressed', s[k]); save(); renderHome(); });
+      b.querySelector('#btnLic').onclick = () => openLicense();
+      const r = b.querySelector('#btnReset'); let armed = false;
+      r.onclick = () => { if (!armed) { armed = true; r.textContent = 'Sûr ? Appuie encore pour tout effacer'; return; }
+        S.career = freshCareer(); save(); renderHome(); closeModal(); toast('Carrière remise à zéro'); setTimeout(() => openLicense(true), 400); };
+    });
+}
+/* « Mon permis » : années de permis, conduite accompagnée, points perdus → nombre de points */
+const AGO = [[0, 'moins d’1 mois'], [1, '1 mois'], [2, '2 mois'], [3, '3 mois'], [4, '4 mois'], [5, '5 mois'], [6, '6 mois'], [8, '8 mois'], [10, '10 mois'],
+  [12, '1 an'], [15, '1 an et 3 mois'], [18, '1 an et demi'], [21, '1 an et 9 mois'], [24, '2 ans'], [30, '2 ans et demi'], [36, '3 ans ou plus']];
+function openLicense(first = false) {
+  const c = S.career, l = c.lic;
+  if (first) { c.licAsked = true; save(); }
+  const a = { ageM: l ? Math.floor(licAge(c)) : 24, aac: l ? !!l.aac : false, form: l ? !!l.form : false, hasLost: false, lost: 1, agoM: 6, grave: true };
+  let manual = null, res = null;
+  openModal(first ? 'Ton permis' : 'Mon permis', `
+    ${first ? '<p class="hint">3 questions pour démarrer avec ton vrai nombre de points. Tu pourras changer ça plus tard dans Réglages.</p>' : ''}
+    <div class="q">Depuis combien de temps as-tu ton permis ?</div>
+    <div class="stp2">
+      <div class="stp"><button data-s="y-1" aria-label="une année de moins">−</button><div><b id="suY"></b><small>ans</small></div><button data-s="y1" aria-label="une année de plus">+</button></div>
+      <div class="stp"><button data-s="m-1" aria-label="un mois de moins">−</button><div><b id="suM"></b><small>mois</small></div><button data-s="m1" aria-label="un mois de plus">+</button></div>
+    </div>
+    <div class="q">Tu l’as passé…</div>
+    <div class="seg" data-g="aac"><button data-v="0">Auto-école classique</button><button data-v="1">Conduite accompagnée</button></div>
+    <button class="set" id="suForm"><span><b>Formation complémentaire post-permis</b><small>7 h dans une auto-école labellisée, entre 6 mois et 1 an de permis</small></span><i class="sw"></i></button>
+    <div class="q">As-tu perdu des points (pas encore revenus) ?</div>
+    <div class="seg" data-g="hasLost"><button data-v="0">Non</button><button data-v="1">Oui</button></div>
+    <div id="suLost">
+      <div class="stp2">
+        <div class="stp"><button data-s="l-1" aria-label="un point de moins">−</button><div><b id="suL"></b><small>points perdus</small></div><button data-s="l1" aria-label="un point de plus">+</button></div>
+        <label class="sel"><small>Dernière infraction il y a</small><select id="suAgo">${AGO.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+      </div>
+      <div class="seg" data-g="grave"><button data-v="0">Amende de 68 € ou moins</button><button data-v="1">135 € ou plus, ou délit</button></div>
+    </div>
+    <div class="su-foot">
+      <div class="su-res">
+        <div class="su-pts"><span id="suPts"></span><small>/ 12</small></div>
+        <div class="su-txt" id="suTxt"></div>
+        <div class="su-adj"><button data-s="p1" aria-label="un point de plus">+</button><button data-s="p-1" aria-label="un point de moins">−</button></div>
+      </div>
+      <p class="hint">Ton solde officiel est sur <a href="https://mespoints.permisdeconduire.gouv.fr" target="_blank" rel="noopener">mespoints.permisdeconduire.gouv.fr</a> (avec FranceConnect). Pas le même chiffre ? Ajuste avec + / −.</p>
+      <button class="btn primary" id="suSave">C’est mon permis</button>
+    </div>`, b => {
+    const upd = () => {
+      a.ageM = clamp(a.ageM, 0, 720);
+      $('suY').textContent = Math.floor(a.ageM / 12); $('suM').textContent = a.ageM % 12;
+      b.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === +a[sg.dataset.g]))));
+      $('suForm').setAttribute('aria-pressed', a.form);
+      $('suLost').hidden = !a.hasLost; $('suL').textContent = a.lost; $('suAgo').value = a.agoM;
+      res = computeLicense({ ...a, lost: a.hasLost ? a.lost : 0 });
+      const pts = manual != null ? manual : res.pts, lines = [];
+      $('suPts').textContent = pts;
+      if (res.inProb) {
+        const sch = schedule(a.aac, res.form), i = sch.findIndex(x => x[0] > a.ageM), next = sch[i], prevM = i > 0 ? sch[i - 1][0] : 0;
+        const infrAge = a.hasLost ? a.ageM - a.agoM : null, blocked = next && infrAge != null && infrAge >= prevM && infrAge < next[0];
+        lines.push(`Jeune conducteur, ${ord(Math.floor(a.ageM / 12) + 1)} année (plafond actuel : ${res.cap} pts).`);
+        if (next) lines.push(blocked ? 'Pas de bonus de points cette année à cause de l’infraction.'
+          : `+${next[1]} pts dans ${ageLabel(next[0] - a.ageM)} sans infraction${a.hasLost ? '' : `, 12 pts dans ${ageLabel(res.end - a.ageM)}`}.`);
+      } else lines.push('Permis confirmé : 12 points maximum.');
+      if (a.hasLost) lines.push(res.recIn ? `Tes points perdus reviennent dans ${ageLabel(res.recIn)} sans nouvelle infraction.` : 'Tes points perdus sont déjà revenus.');
+      if (res.formLost) lines.push('La formation ne raccourcit pas le probatoire après une infraction.');
+      if (pts === 0) lines.push('0 point = permis invalidé : tu repartiras en jeune conducteur (6 pts).');
+      if (manual != null) lines.push('Valeur ajustée à la main.');
+      $('suTxt').textContent = lines.join(' ');
+    };
+    b.onclick = e => {
+      const st = e.target.closest('[data-s]');
+      if (st) { const k = st.dataset.s[0], d = +st.dataset.s.slice(1);
+        if (k === 'y') a.ageM += d * 12; else if (k === 'm') a.ageM += d; else if (k === 'l') a.lost = clamp(a.lost + d, 1, 12);
+        if (k === 'p') manual = clamp((manual != null ? manual : res.pts) + d, 0, 12); else manual = null;
+        upd(); return; }
+      const sb = e.target.closest('.seg button');
+      if (sb) { a[sb.parentElement.dataset.g] = sb.dataset.v === '1'; manual = null; upd(); return; }
+      if (e.target.closest('#suForm')) { a.form = !a.form; manual = null; upd(); return; }
+      if (e.target.closest('#suSave')) {
+        const pts = manual != null ? manual : res.pts, now = Date.now();
+        if (pts === 0) Object.assign(c, { lic: { ageM: 0, setAt: now, aac: false, form: false }, points: 6, cap: 6, steps: 0, lastInfrAt: 0 });
+        else Object.assign(c, { lic: { ageM: a.ageM, setAt: now, aac: a.aac, form: res.form }, points: pts, cap: Math.max(res.cap, pts), steps: res.steps,
+          lastInfrAt: a.hasLost ? now - a.agoM * MONTH : 0 });
+        c.cleanM = 0; c.licAsked = true; save(); closeModal(); renderHome(); toast(`Permis enregistré : ${c.points} points`);
+      }
+    };
+    $('suAgo').onchange = e => { a.agoM = +e.target.value; manual = null; upd(); };
+    upd();
+  });
+}
+function openHistory() {
+  const c = S.career, h = c.history.slice(0, 8);
+  const d = ts => new Date(ts).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  openModal('Historique',
+    `<div class="rec"><div class="tile"><b>${nf0.format(c.bestScore || 0)}</b><small>Meilleur trajet</small></div><div class="tile"><b>${c.km < 100 ? nf1.format(c.km) : nf0.format(c.km)}</b><small>Km au total</small></div><div class="tile"><b>${level(c.score).split(' ')[0]}</b><small>Niveau</small></div></div>`
+    + (h.length ? h.map(r => `<div class="li"><span class="badge ${r.inf ? '' : 'ok'}">${r.score > 0 ? '+' : ''}${nf0.format(r.score)}</span><span>${d(r.date)} · ${nf1.format(r.km)} km · ${r.inf} infraction${r.inf > 1 ? 's' : ''}${r.pts ? ` · ${r.pts > 0 ? '+' : ''}${r.pts} pt` : ''}</span></div>`).join('')
+      : '<p class="hint">Aucun trajet pour l’instant. Le premier t’attend !</p>'));
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (!o) return;
+  const w = o.dataset.open; if (w === 'install') openModal('Jouer en voiture', INSTALL); if (w === 'demo') { closeModal(); startDemo(); }
+});
+
+/* =========================================================
+   Commandes
+   ========================================================= */
+$('btnStart').onclick = startReal;
+$('btnDemo').onclick = startDemo;
+$('btnRules').onclick = () => openModal('Règles', RULES);
+$('btnInstall').onclick = () => openModal('Jouer en voiture', INSTALL);
+$('btnSettings').onclick = openSettings;
+$('btnHistory').onclick = openHistory;
+$('chipRain').onclick = () => { S.settings.rain = !S.settings.rain; save(); renderHome(); };
+$('chipPass').onclick = () => { S.settings.passenger = !S.settings.passenger; save(); renderHome(); if (S.settings.passenger) toast('Mode passager : toucher l’écran est autorisé'); };
+$('btnRain').onclick = () => { S.settings.rain = !S.settings.rain; save(); render(); toast(S.settings.rain ? 'Pluie : limites abaissées' : 'Temps sec'); };
+
+/* Toucher le téléphone en roulant = pénalité (sauf démo / passager) */
+document.addEventListener('pointerdown', () => { if (trip && !trip.ended && !trip.demo && $('drive').classList.contains('active')) { if (trip.phoneTouch()) render(); } }, true);
+
+/* Corriger la limite (à l'arrêt ou en passager) */
+$('dSign').onclick = () => {
+  if (!trip || trip.ended) return;
+  if (!trip.demo && !S.settings.passenger && trip.kmh >= 10) return;
+  const vals = [20, 30, 50, 70, 80, 90, 110, 130];
+  openModal('Vraie limitation ?', `<p class="hint">Le panneau affiché est faux ? Choisis la bonne limite : elle reste active jusqu’au changement de route.</p>
+    <div class="lp">${vals.map(v => `<button class="lpb" data-v="${v}">${v}</button>`).join('')}</div><button class="btn" data-v="auto">Automatique (OpenStreetMap)</button>`,
+    b => b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { const v = x.dataset.v; override = v === 'auto' ? null : { value: +v, wayId: currentWayId() }; closeModal(); toast(v === 'auto' ? 'Limite automatique' : `Limite fixée à ${v}`); }));
+};
+
+/* Terminer : appui long */
+(() => {
+  const b = $('btnEnd'), bar = b.querySelector('i'); let t0 = 0, raf = 0;
+  const step = () => { const p = clamp((performance.now() - t0) / 1100, 0, 1); bar.style.width = (p * 100) + '%'; if (p >= 1) { cancel(); endTrip(); return; } raf = requestAnimationFrame(step); };
+  const cancel = () => { cancelAnimationFrame(raf); raf = 0; bar.style.width = '0'; };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, cancel));
+})();
+
+/* Pédales de la démo */
+function pedal(id, key) {
+  const el = $(id);
+  const on = e => { e.preventDefault(); if (sim) { sim[key] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (_) {} } };
+  const off = () => { if (sim) sim[key] = false; el.classList.remove('down'); };
+  el.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => el.addEventListener(ev, off));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+pedal('pedGas', 'gas'); pedal('pedBrake', 'brake');
+document.addEventListener('keydown', e => { if (!sim) return; if (['ArrowUp', 'w', 'z'].includes(e.key)) { sim.gas = true; e.preventDefault(); } if (['ArrowDown', 's', ' '].includes(e.key)) { sim.brake = true; e.preventDefault(); } });
+document.addEventListener('keyup', e => { if (!sim) return; if (['ArrowUp', 'w', 'z'].includes(e.key)) sim.gas = false; if (['ArrowDown', 's', ' '].includes(e.key)) sim.brake = false; });
+
+$('permisCard').onclick = () => openLicense();
+renderHome();
+if (!S.career.lic && !S.career.licAsked) setTimeout(() => openLicense(true), 350);
+</script>
+</body>
+</html>
